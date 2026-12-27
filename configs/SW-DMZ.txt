@@ -1,0 +1,26 @@
+enable
+configure terminal
+hostname SW-DMZ
+no ip domain-lookup
+service password-encryption
+enable secret TROCAR_SENHA_ENABLE
+username admin privilege 15 secret TROCAR_SENHA_ADMIN
+line console 0
+ login local
+line vty 0 15
+ transport input none
+interface range fastEthernet0/1-2
+ switchport mode access
+ spanning-tree portfast
+ switchport protected
+ no shutdown
+interface range fastEthernet0/3-24
+ shutdown
+interface gigabitEthernet0/1
+ description ASA Gi1/3
+ switchport mode access
+ no shutdown
+interface gigabitEthernet0/2
+ shutdown
+end
+write memory

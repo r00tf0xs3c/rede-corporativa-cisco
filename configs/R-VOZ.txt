@@ -1,0 +1,124 @@
+enable
+configure terminal
+hostname R-VOZ
+no ip domain-lookup
+service password-encryption
+enable secret TROCAR_SENHA_ENABLE
+username admin privilege 15 secret TROCAR_SENHA_ADMIN
+ip domain-name empresa.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+banner motd #Acesso restrito a pessoas autorizadas#
+ip access-list standard GERENCIA-SSH
+ permit 10.10.50.0 0.0.0.255
+line console 0
+ login local
+ logging synchronous
+line vty 0 15
+ login local
+ transport input ssh
+ access-class GERENCIA-SSH in
+ exec-timeout 5 0
+exit
+ntp server 10.10.90.14
+logging host 10.10.90.14
+interface fastEthernet0/0
+ description SW-SRV Fa0/7, VLAN de voz
+ ip address 10.10.60.5 255.255.255.0
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.10.60.1
+ip dhcp excluded-address 10.10.60.1 10.10.60.20
+ip dhcp pool VOZ
+ network 10.10.60.0 255.255.255.0
+ default-router 10.10.60.1
+ option 150 ip 10.10.60.5
+exit
+telephony-service
+ max-ephones 40
+ max-dn 40
+ ip source-address 10.10.60.5 port 2000
+ auto assign 1 to 40
+exit
+ephone-dn 1
+ number 6001
+ephone-dn 2
+ number 6002
+ephone-dn 3
+ number 6003
+ephone-dn 4
+ number 6004
+ephone-dn 5
+ number 6005
+ephone-dn 6
+ number 6006
+ephone-dn 7
+ number 6007
+ephone-dn 8
+ number 6008
+ephone-dn 9
+ number 6009
+ephone-dn 10
+ number 6010
+ephone-dn 11
+ number 6011
+ephone-dn 12
+ number 6012
+ephone-dn 13
+ number 6013
+ephone-dn 14
+ number 6014
+ephone-dn 15
+ number 6015
+ephone-dn 16
+ number 6016
+ephone-dn 17
+ number 6017
+ephone-dn 18
+ number 6018
+ephone-dn 19
+ number 6019
+ephone-dn 20
+ number 6020
+ephone-dn 21
+ number 6021
+ephone-dn 22
+ number 6022
+ephone-dn 23
+ number 6023
+ephone-dn 24
+ number 6024
+ephone-dn 25
+ number 6025
+ephone-dn 26
+ number 6026
+ephone-dn 27
+ number 6027
+ephone-dn 28
+ number 6028
+ephone-dn 29
+ number 6029
+ephone-dn 30
+ number 6030
+ephone-dn 31
+ number 6031
+ephone-dn 32
+ number 6032
+ephone-dn 33
+ number 6033
+ephone-dn 34
+ number 6034
+ephone-dn 35
+ number 6035
+ephone-dn 36
+ number 6036
+ephone-dn 37
+ number 6037
+ephone-dn 38
+ number 6038
+ephone-dn 39
+ number 6039
+ephone-dn 40
+ number 6040
+end
+write memory

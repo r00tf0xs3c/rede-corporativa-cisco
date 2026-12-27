@@ -1,0 +1,47 @@
+enable
+configure terminal
+hostname FW-ASA
+enable password TROCAR_SENHA_ENABLE
+interface gigabitEthernet1/1
+ nameif outside
+ security-level 0
+ ip address 203.0.113.2 255.255.255.248
+ no shutdown
+interface gigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 10.10.254.9 255.255.255.252
+ no shutdown
+interface gigabitEthernet1/3
+ nameif dmz
+ security-level 70
+ ip address 172.16.50.1 255.255.255.0
+ no shutdown
+exit
+route outside 0.0.0.0 0.0.0.0 203.0.113.1
+route inside 10.10.0.0 255.255.0.0 10.10.254.10
+object network REDE-INTERNA
+ subnet 10.10.0.0 255.255.0.0
+object network REDE-INTERNA
+ nat (inside,outside) dynamic interface
+object network SRV-WEB
+ host 172.16.50.10
+object network SRV-WEB
+ nat (dmz,outside) static 203.0.113.3
+object network SRV-DNS-EXT
+ host 172.16.50.11
+object network SRV-DNS-EXT
+ nat (dmz,outside) static 203.0.113.4
+exit
+access-list OUTSIDE-IN extended permit tcp any host 172.16.50.10 eq www
+access-list OUTSIDE-IN extended permit tcp any host 172.16.50.10 eq 443
+access-list OUTSIDE-IN extended permit udp any host 172.16.50.11 eq domain
+access-group OUTSIDE-IN in interface outside
+policy-map global_policy
+ class inspection_default
+  inspect http
+  inspect icmp
+ exit
+exit
+end
+write memory

@@ -1,0 +1,81 @@
+enable
+configure terminal
+hostname SW-SRV
+no ip domain-lookup
+service password-encryption
+enable secret TROCAR_SENHA_ENABLE
+username admin privilege 15 secret TROCAR_SENHA_ADMIN
+ip domain-name empresa.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+banner motd #Acesso restrito a pessoas autorizadas#
+ip access-list standard GERENCIA-SSH
+ permit 10.10.50.0 0.0.0.255
+line console 0
+ login local
+ logging synchronous
+line vty 0 15
+ login local
+ transport input ssh
+ access-class GERENCIA-SSH in
+ exec-timeout 5 0
+exit
+ntp server 10.10.90.14
+logging host 10.10.90.14
+vlan 10
+ name DIRETORIA
+vlan 20
+ name FINANCEIRO
+vlan 30
+ name RH
+vlan 40
+ name COMERCIAL
+vlan 50
+ name TI
+vlan 60
+ name VOZ
+vlan 70
+ name IMPRESSORAS
+vlan 80
+ name CAMERAS
+vlan 90
+ name SERVIDORES
+vlan 99
+ name GERENCIA
+vlan 100
+ name VISITANTES
+vlan 998
+ name SEM_USO
+vlan 999
+ name NATIVA
+exit
+spanning-tree mode pvst
+interface range fastEthernet0/1-6
+ switchport mode access
+ switchport access vlan 90
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+interface fastEthernet0/7
+ description R-VOZ
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no shutdown
+interface range fastEthernet0/8-24
+ switchport mode access
+ switchport access vlan 998
+ shutdown
+interface range gigabitEthernet0/1-2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80,90,99,100,999
+ switchport nonegotiate
+ no shutdown
+interface vlan 99
+ ip address 10.10.99.20 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 10.10.99.1
+end
+write memory
