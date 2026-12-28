@@ -193,7 +193,7 @@ Acesso ao site e administração:
 
 Os 13 equipamentos são os dois núcleos, os 8 switches de acesso, SW-SRV, R-EDGE e R-VOZ. FW-ASA, SW-DMZ e R-ISP não têm SSH configurado.
 
-Ainda não testada: chamada entre ramais.
+Telefonia: o ramal 6001 ligou para o 6002, que atendeu, e os dois ficaram conectados (`show ephone` no R-VOZ).
 
 ## Como usar
 
