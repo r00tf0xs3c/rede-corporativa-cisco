@@ -219,7 +219,7 @@ Abra o `.pkt` no Packet Tracer 9.2.0 ou mais recente. Para montar do zero, siga 
 
 ## Limitações
 
-- **IP ao abrir o arquivo.** Todos os dispositivos pedem IP ao mesmo tempo, e parte dos pedidos falha no simulador. Na medição, 86 dos 192 ficaram com endereço `169.254.x.x` e não tentaram de novo. Espere cerca de 3 minutos de simulação e renove o IP dos que for usar: em **Desktop > IP Configuration**, marque **Static** e depois **DHCP**. Renovados em grupos, os 86 receberam IP.
+- **IP ao abrir o arquivo.** Todos os dispositivos pedem IP ao mesmo tempo, e parte dos pedidos falha no simulador. A quantidade muda a cada abertura: em duas medições, 86 e 112 dos 192 ficaram sem IP, a maioria com endereço `169.254.x.x`. Espere cerca de 3 minutos de simulação e renove o IP dos que for usar: em **Desktop > IP Configuration**, marque **Static** e depois **DHCP**. Na primeira medição, os 86 receberam IP depois de renovados em grupos.
 - **SSH nos 2960.** O simulador ignora o `privilege 15` do usuário nesses switches. Depois do login, use `enable`.
 - **Wi-Fi.** Os access points estão sem senha configurada. Defina WPA2-PSK se for reproduzir a rede.
 - **Spanning-tree no Packet Tracer.** Com Rapid-PVST, os caminhos duplicados nem sempre eram bloqueados. A rede usa PVST, e os switches precisam ligar já com os links configurados. Ligar um uplink com `no shutdown` em plena operação pode criar um loop; reinicie os switches envolvidos.
