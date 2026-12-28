@@ -49,7 +49,16 @@ No SRV-DHCP (10.10.90.10), crie estes pools, todos com máscara 255.255.255.0 e 
 | CAMERAS | 10.10.80.1 | 10.10.80.21 | 200 |
 | VISITANTES | 10.10.100.1 | 10.10.100.21 | 200 |
 
-O pool de voz fica no R-VOZ (10.10.60.5). No SRV-DNS, crie `www.empresa.local` para 172.16.50.10. Ative HTTP/HTTPS no SRV-WEB, NTP e Syslog no SRV-NTP-SYSLOG e IoT no SRV-NVR-IOT. Nos APs, use WPA2-PSK com senha própria.
+O pool de voz fica no R-VOZ (10.10.60.5). No SRV-DNS, crie `www.empresa.local` para 172.16.50.10. Ative HTTP/HTTPS no SRV-WEB, NTP e Syslog no SRV-NTP-SYSLOG e IoT no SRV-NVR-IOT. 
+
+### Wi-Fi com WPA2-PSK
+
+O arquivo pronto usa o Wi-Fi sem senha. Para proteger, configure à mão, com a mesma senha dos dois lados:
+
+1. Em cada access point: **Config > Port 1**, marque **WPA2-PSK**, informe a senha e escolha **AES**.
+2. Em cada celular: **Config > Wireless0**, repita o SSID, o WPA2-PSK, a senha e o AES.
+3. Confira se o celular recebeu IP `10.10.100.x`.
+4. Troque a senha de um celular por uma errada, desligue-o e ligue-o de novo. Ele deve ficar sem conexão.
 
 ## 4. Testes
 
@@ -66,5 +75,11 @@ O pool de voz fica no R-VOZ (10.10.60.5). No SRV-DNS, crie `www.empresa.local` p
 | Servidor externo abre http://203.0.113.3 | Sim |
 | Ramal 6001 liga para 6002 | Sim |
 | Desligar SW-CORE-01 e testar um PC | Volta após a convergência |
+| Desligar SW-CORE-02 e testar um PC | Volta após a convergência |
+| Desligar um uplink de um switch de acesso | O setor continua com rede |
+| Desligar o link entre R-EDGE e FW-ASA | Internet e DMZ param; a rede interna continua |
+| Ping do Financeiro para o RH e consulta ao Syslog do SRV-NTP-SYSLOG | Registro `IPACCESSLOGDP` com origem e destino |
+
+Nos testes de queda, desligue um link por vez, espere cerca de 90 segundos de simulação antes de testar e confirme que a rede voltou ao normal antes do próximo. Faça isso em uma cópia do arquivo.
 
 Verificação: `show vlan brief`, `show interfaces trunk`, `show etherchannel summary`, `show standby brief`, `show ip ospf neighbor`, `show access-lists`, `show port-security`, `show ephone`.

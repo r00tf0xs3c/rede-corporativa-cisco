@@ -4,11 +4,12 @@ Projeto de laboratório de uma empresa fictícia com 250 dispositivos finais, se
 
 ![Topologia no Packet Tracer](docs/img/topologia.png)
 
-> **Status:** montada e testada no Packet Tracer 9.2.0. Abra [rede-corporativa.pkt](rede-corporativa.pkt). Os 12 testes de segmentação passaram, inclusive com o SW-CORE-01 desligado; veja [Resultados](#resultados) e [Limitações](#limitações).
+> **Status:** montada e testada no Packet Tracer 9.2.0. Abra [rede-corporativa.pkt](rede-corporativa.pkt). Os 12 testes de acesso passaram com a rede completa e com qualquer um dos dois núcleos desligado; veja [Resultados](#resultados) e [Limitações](#limitações).
 
 ## Conteúdo
 
 - [Objetivo](#objetivo)
+- [Por que isso importa para o negócio](#por-que-isso-importa-para-o-negócio)
 - [Topologia](#topologia)
 - [Equipamentos](#equipamentos)
 - [Dispositivos finais](#dispositivos-finais)
@@ -18,6 +19,7 @@ Projeto de laboratório de uma empresa fictícia com 250 dispositivos finais, se
 - [Roteamento e internet](#roteamento-e-internet)
 - [Segurança aplicada](#segurança-aplicada)
 - [Resultados](#resultados)
+- [O que continua funcionando em cada falha](#o-que-continua-funcionando-em-cada-falha)
 - [Como usar](#como-usar)
 - [Arquivos](#arquivos)
 - [Problemas encontrados](#problemas-encontrados)
@@ -31,6 +33,26 @@ Simular a rede de uma empresa de médio porte e praticar, em um só laboratório
 - manter a rede no ar quando o switch principal para;
 - publicar um site na internet sem expor a rede interna;
 - administrar os equipamentos com acesso restrito.
+
+## Por que isso importa para o negócio
+
+Para quem decide o investimento, a pergunta é o que cada escolha evita:
+
+| Escolha | O que evita para a empresa |
+|---|---|
+| Dois switches principais | Que a falha de um deles pare todos os setores |
+| Dois cabos por switch de acesso | Que um cabo rompido deixe um setor sem rede |
+| Setores separados | Que um computador invadido alcance facilmente os outros setores |
+| Visitantes isolados | Que alguém no Wi-Fi chegue aos servidores internos |
+| Site público na DMZ | Que um ataque ao site abra caminho direto para a rede interna |
+| Bloqueios registrados em um servidor | Que uma tentativa de acesso indevido passe sem deixar rastro |
+
+Em uma empresa real, a implantação pode ser feita em etapas, conforme o risco e o orçamento:
+
+1. **Separar e proteger:** VLANs, regras de acesso e firewall.
+2. **Não parar:** segundo núcleo e cabos redundantes.
+3. **Enxergar:** registros centralizados e monitoramento.
+4. **Eliminar pontos únicos:** segundo firewall, segundo roteador de borda e segundo link de internet.
 
 ## Topologia
 
@@ -127,7 +149,7 @@ Outras redes:
 ## Redundância
 
 - **Gateway:** os dois núcleos respondem pelo mesmo IP com HSRP. Se um para, o outro assume.
-- **Divisão de carga:** SW-CORE-01 é o ativo nas VLANs 10, 20, 30, 40, 50 e 99; SW-CORE-02, nas VLANs 60, 70, 80, 90 e 100. A raiz do spanning-tree segue a mesma divisão.
+- **Divisão de carga:** SW-CORE-01 é o ativo nas VLANs 10, 20, 30, 40, 50 e 99; SW-CORE-02, nas VLANs 60, 70, 80, 90 e 100. A raiz do spanning-tree é definida manualmente por VLAN e segue a mesma divisão. Assim, em operação normal, o tráfego dos setores chega direto ao gateway ativo, sem passar pelo link entre os núcleos.
 - **Links:** cada switch de acesso e o SW-SRV têm um cabo para cada núcleo. O spanning-tree bloqueia o caminho duplicado.
 - **Entre os núcleos:** dois cabos agregados em EtherChannel (Po1).
 - **Até a borda:** cada núcleo tem seu próprio link com o R-EDGE.
@@ -148,7 +170,7 @@ Outras redes:
 - **Trunks:** negociação automática desligada, VLAN nativa sem usuários e lista de VLANs permitidas.
 - **Administração:** só por SSH versão 2, a partir da VLAN de TI.
 - **Portas livres:** desligadas e na VLAN 998.
-- **Registro:** hora e syslog centralizados.
+- **Registro:** hora e syslog centralizados no SRV-NTP-SYSLOG. As regras `deny` das ACLs têm `log`: cada bloqueio registrado mostra a ACL, a origem e o destino.
 
 ## Resultados
 
@@ -160,7 +182,8 @@ Medidos no Packet Tracer na configuração final.
 | Telefones registrados | 40 de 40 |
 | NAT no ASA | 3 regras aplicadas |
 | Links apagados | Nenhum |
-| Queda do SW-CORE-01 | 12 de 12 testes e 40 telefones mantidos, sem intervenção |
+| Queda do SW-CORE-01 ou do SW-CORE-02 | 12 de 12 testes e 40 telefones mantidos, sem intervenção |
+| Bloqueios de ACL no servidor de syslog | Recebidos dos dois núcleos |
 
 Testes por ping, repetidos em três situações: rede completa, SW-CORE-01 desligado e SW-CORE-01 religado. O resultado foi o mesmo nas três.
 
@@ -195,6 +218,29 @@ Os 13 equipamentos são os dois núcleos, os 8 switches de acesso, SW-SRV, R-EDG
 
 Telefonia: o ramal 6001 ligou para o 6002, que atendeu, e os dois ficaram conectados (`show ephone` no R-VOZ).
 
+## O que continua funcionando em cada falha
+
+Uma falha por vez, com os mesmos 12 testes durante a queda e depois da volta.
+
+| Falha | Durante a falha | O que assume |
+|---|---|---|
+| SW-ACC-01 sem o cabo para o SW-CORE-01 | 12 de 12 | Cabo para o SW-CORE-02 |
+| SW-SRV sem o cabo para o SW-CORE-02 | 12 de 12 | Cabo para o SW-CORE-01 |
+| Um dos dois cabos entre os núcleos | 12 de 12 | O outro cabo do EtherChannel |
+| Os dois cabos entre os núcleos | 12 de 12 | Caminhos pelos switches de acesso e pelo R-EDGE |
+| R-EDGE sem o cabo para o SW-CORE-01 | 12 de 12 | OSPF pelo SW-CORE-02 |
+| R-EDGE sem o cabo para o SW-CORE-02 | 12 de 12 | OSPF pelo SW-CORE-01 |
+| SW-CORE-02 desligado | 12 de 12 | SW-CORE-01, ativo em todas as VLANs |
+| **R-EDGE sem o cabo para o FW-ASA** | **9 de 12** | **Nada: internet e DMZ param; a rede interna continua** |
+
+- Depois de cada volta, a rede passou de novo em 12 de 12.
+- Os 40 telefones continuaram registrados em todas as falhas.
+- Os testes durante a falha começaram cerca de 90 segundos simulados depois dela. O tempo de interrupção até a rede se reorganizar não foi medido.
+- Entre os switches de acesso, só o cabo do SW-ACC-01 foi testado. Os outros têm a mesma ligação.
+- As falhas foram testadas antes de o registro ser incluído nas ACLs. Depois dessa mudança, o arquivo foi salvo e aberto duas vezes do zero, com 12 de 12 nas duas, mas as quedas não foram repetidas.
+
+A última linha mostra o próximo investimento: o caminho entre a borda e a internet ainda é único.
+
 ## Como usar
 
 Abra o `.pkt` no Packet Tracer 9.2.0 ou mais recente. Para montar do zero, siga o [guia de montagem](docs/guia-de-montagem.md). As senhas nos arquivos são marcadores `TROCAR_SENHA_*`: substitua no laboratório e não publique as reais.
@@ -216,14 +262,18 @@ Abra o `.pkt` no Packet Tracer 9.2.0 ou mais recente. Para montar do zero, siga 
 | Muitos dispositivos sem IP | EtherChannel desalinhado entre os núcleos e spanning-tree instável | Agregação fixa e PVST |
 | Loop com os links redundantes ligados | O simulador não bloqueava o caminho duplicado de links ativados em operação | Reiniciar os switches, um por vez, com os links já configurados |
 | Um telefone e um PC do RH sem rede | O DHCP snooping derrubou a porta Fa0/3 do SW-ACC-03 sem excesso de pacotes | Mudança para a porta Fa0/23 |
+| Servidor de syslog cheio e simulação lenta | Os dois núcleos bloqueavam os avisos ICMP um do outro, e cada bloqueio gerava outro aviso, sem parar | Regra nas ACLs que libera ICMP só entre os endereços dos núcleos. Só o registro dos bloqueios mostrou o problema: os pings passavam |
 
 ## Limitações
 
 - **IP ao abrir o arquivo.** Todos os dispositivos pedem IP ao mesmo tempo, e parte dos pedidos falha no simulador. A quantidade muda a cada abertura: em duas medições, 86 e 112 dos 192 ficaram sem IP, a maioria com endereço `169.254.x.x`. Espere cerca de 3 minutos de simulação e renove o IP dos que for usar: em **Desktop > IP Configuration**, marque **Static** e depois **DHCP**. Na primeira medição, os 86 receberam IP depois de renovados em grupos.
 - **SSH nos 2960.** O simulador ignora o `privilege 15` do usuário nesses switches. Depois do login, use `enable`.
-- **Wi-Fi.** Os access points estão sem senha configurada. Defina WPA2-PSK se for reproduzir a rede.
+- **Wi-Fi sem senha.** Os access points aceitam WPA2-PSK por script, mas o Packet Tracer 9.2 deu erro ao gravar a senha no perfil dos celulares, que ficaram sem conexão. Para usar WPA2-PSK, configure à mão nos 10 access points e nos 40 celulares, como mostra o [guia](docs/guia-de-montagem.md).
+- **Syslog do firewall.** O ASA do Packet Tracer não tem o comando `logging`. Em um ASA real, ele enviaria os eventos ao mesmo servidor.
+- **Syslog do SW-DMZ.** Não é enviado: exigiria liberar uma passagem da DMZ para a rede interna.
+- **SIEM.** O laboratório centraliza os registros, mas não correlaciona eventos nem gera alertas. Um SIEM, como o Wazuh, ficaria fora do Packet Tracer.
 - **Spanning-tree no Packet Tracer.** Com Rapid-PVST, os caminhos duplicados nem sempre eram bloqueados. A rede usa PVST, e os switches precisam ligar já com os links configurados. Ligar um uplink com `no shutdown` em plena operação pode criar um loop; reinicie os switches envolvidos.
 - **Agregação fixa.** Os dois cabos entre os núcleos usam `channel-group 1 mode on`, porque o LACP desalinhava as portas no simulador.
 - **VLAN 999.** Foi retirada do link entre SW-CORE-02 e SW-ACC-08, onde o simulador não a bloqueava. Nenhum usuário a utiliza.
-- **Pontos únicos de falha.** SW-SRV, R-EDGE, R-VOZ e FW-ASA. A queda do SW-CORE-02 não foi testada.
+- **Pontos únicos de falha.** SW-SRV, R-EDGE, R-VOZ, FW-ASA e o link de internet.
 - **Câmeras.** São representadas por PCs com nome `CAM-xx`.

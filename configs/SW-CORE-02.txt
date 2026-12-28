@@ -56,6 +56,7 @@ spanning-tree mode pvst
 spanning-tree vlan 60,70,80,90,100 root primary
 spanning-tree vlan 10,20,30,40,50,99 root secondary
 ip access-list extended ACL-USUARIOS
+ permit icmp 10.10.0.2 0.0.255.1 10.10.0.2 0.0.255.1
  remark HSRP, DHCP e ping ao gateway
  permit udp any host 224.0.0.2 eq 1985
  permit udp any any eq bootps
@@ -64,33 +65,36 @@ ip access-list extended ACL-USUARIOS
  permit tcp any 10.10.50.0 0.0.0.255 established
  permit icmp any 10.10.50.0 0.0.0.255 echo-reply
  remark Bloqueia outros setores, voz, cameras, gerencia e visitantes
- deny ip any 10.10.0.0 0.0.63.255
- deny ip any 10.10.80.0 0.0.0.255
- deny ip any 10.10.99.0 0.0.0.255
- deny ip any 10.10.100.0 0.0.0.255
+ deny ip any 10.10.0.0 0.0.63.255 log
+ deny ip any 10.10.80.0 0.0.0.255 log
+ deny ip any 10.10.99.0 0.0.0.255 log
+ deny ip any 10.10.100.0 0.0.0.255 log
  permit ip any any
 ip access-list extended ACL-IMPRESSORAS
+ permit icmp 10.10.0.2 0.0.255.1 10.10.0.2 0.0.255.1
  permit udp any host 224.0.0.2 eq 1985
  permit udp any any eq bootps
  permit tcp any 10.10.0.0 0.0.255.255 established
  permit icmp any 10.10.0.0 0.0.255.255 echo-reply
- deny ip any any
+ deny ip any any log
 ip access-list extended ACL-CAMERAS
+ permit icmp 10.10.0.2 0.0.255.1 10.10.0.2 0.0.255.1
  permit udp any host 224.0.0.2 eq 1985
  permit udp any any eq bootps
  permit ip any host 10.10.90.15
  permit tcp any 10.10.50.0 0.0.0.255 established
  permit icmp any 10.10.50.0 0.0.0.255 echo-reply
- deny ip any any
+ deny ip any any log
 ip access-list extended ACL-VISITANTES
+ permit icmp 10.10.0.2 0.0.255.1 10.10.0.2 0.0.255.1
  permit udp any host 224.0.0.2 eq 1985
  permit udp any any eq bootps
  permit udp any host 10.10.90.11 eq domain
  permit icmp any 10.10.100.1 0.0.0.0 echo
  permit tcp any host 172.16.50.10 eq www
  permit tcp any host 172.16.50.10 eq 443
- deny ip any 10.0.0.0 0.255.255.255
- deny ip any 172.16.0.0 0.15.255.255
+ deny ip any 10.0.0.0 0.255.255.255 log
+ deny ip any 172.16.0.0 0.15.255.255 log
  permit ip any any
 exit
 interface vlan 10
