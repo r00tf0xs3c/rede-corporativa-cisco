@@ -156,7 +156,7 @@ Medidos no Packet Tracer na configuração final.
 
 | Verificação | Resultado |
 |---|---|
-| Dispositivos com IP por DHCP | 192 de 192 |
+| Dispositivos com IP por DHCP | 192 de 192, depois de renovar os que falharam na abertura (veja [Limitações](#limitações)) |
 | Telefones registrados | 40 de 40 |
 | NAT no ASA | 3 regras aplicadas |
 | Links apagados | Nenhum |
@@ -179,7 +179,21 @@ Testes por ping, repetidos em três situações: rede completa, SW-CORE-01 desli
 | Visitante → servidor de arquivos | Bloqueado | Passou |
 | Visitante → internet | Permitido | Passou |
 
-Ainda não testados: chamada entre ramais, SSH a partir da TI e acesso externo ao site da DMZ.
+Acesso ao site e administração:
+
+| Teste | Esperado | Resultado |
+|---|---|---|
+| Internet → `http://203.0.113.3` | Abre | Passou |
+| Financeiro → `http://www.empresa.local` | Abre | Passou |
+| Comercial → `http://172.16.50.10` | Abre | Passou |
+| TI → SSH em 13 equipamentos | Entra | 13 de 13 |
+| Comercial → SSH no SW-ACC-01 | Bloqueado | Passou |
+| Financeiro → SSH no R-EDGE | Bloqueado | Passou |
+| Diretoria → SSH no R-VOZ | Bloqueado | Passou |
+
+Os 13 equipamentos são os dois núcleos, os 8 switches de acesso, SW-SRV, R-EDGE e R-VOZ. FW-ASA, SW-DMZ e R-ISP não têm SSH configurado.
+
+Ainda não testada: chamada entre ramais.
 
 ## Como usar
 
@@ -205,7 +219,8 @@ Abra o `.pkt` no Packet Tracer 9.2.0 ou mais recente. Para montar do zero, siga 
 
 ## Limitações
 
-- **Ao abrir o arquivo.** A rede leva alguns minutos para estabilizar. Não foi verificado se todos os dispositivos recuperam o IP sozinhos após a abertura. Se algum ficar com endereço `169.254.x.x`, renove o DHCP nele.
+- **IP ao abrir o arquivo.** Todos os dispositivos pedem IP ao mesmo tempo, e parte dos pedidos falha no simulador. Na medição, 86 dos 192 ficaram com endereço `169.254.x.x` e não tentaram de novo. Espere cerca de 3 minutos de simulação e renove o IP dos que for usar: em **Desktop > IP Configuration**, marque **Static** e depois **DHCP**. Renovados em grupos, os 86 receberam IP.
+- **SSH nos 2960.** O simulador ignora o `privilege 15` do usuário nesses switches. Depois do login, use `enable`.
 - **Wi-Fi.** Os access points estão sem senha configurada. Defina WPA2-PSK se for reproduzir a rede.
 - **Spanning-tree no Packet Tracer.** Com Rapid-PVST, os caminhos duplicados nem sempre eram bloqueados. A rede usa PVST, e os switches precisam ligar já com os links configurados. Ligar um uplink com `no shutdown` em plena operação pode criar um loop; reinicie os switches envolvidos.
 - **Agregação fixa.** Os dois cabos entre os núcleos usam `channel-group 1 mode on`, porque o LACP desalinhava as portas no simulador.

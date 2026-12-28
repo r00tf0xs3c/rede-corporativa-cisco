@@ -59,7 +59,7 @@ O pool de voz fica no R-VOZ (10.10.60.5). No SRV-DNS, crie `www.empresa.local` p
 | PC do Financeiro faz ping em 10.10.20.1 | Sim |
 | PC do Financeiro faz ping em PC do RH | Bloqueado |
 | PC da TI faz ping em PC do RH | Sim |
-| PC da TI abre SSH em 10.10.99.11 | Sim |
+| PC da TI abre SSH em 10.10.99.11 (`ssh -l admin 10.10.99.11`, depois `enable`) | Sim |
 | PC do Comercial abre SSH em 10.10.99.11 | Bloqueado |
 | Visitante abre o site da DMZ | Sim |
 | Visitante faz ping em 10.10.90.12 | Bloqueado |
